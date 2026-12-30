@@ -1,5 +1,16 @@
 # SupportDesk SaaS
 
+<!-- DS9-visitor-intro -->
+**A support queue should make the next decision obvious.**
+
+Trace a ticket from intake and assignment through internal notes and resolution. Explore the workflow and see how the queue changes.
+
+[Explore the demo instructions](#local-development) · [Source ZIP](https://github.com/shakaleita/supportdesk-saas/archive/refs/heads/main.zip) · [DS9 engineering portfolio](https://github.com/shakaleita)
+
+**Start with synthetic data on your own machine.** Read the setup and security limitations below before running or adapting the software. If the project is useful, star the repository and share a reproducible suggestion for improvement.
+<!-- /DS9-visitor-intro -->
+
+
 **Customer Support** · Node.js · Express · SQLite · Portfolio case study
 
 > Ticket intake and triage dashboard for a small support team.
