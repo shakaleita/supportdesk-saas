@@ -1,5 +1,7 @@
 # SupportDesk SaaS
 
+[العربية](README.ar.md) · English edition
+
 <!-- DS9-discovery -->
 **Help desk and support ticket system — source code and local demo.**
 
