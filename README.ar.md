@@ -2,6 +2,10 @@
 
 # SupportDesk — إدارة الدعم الفني
 
+
+![مخطط آلية عمل SupportDesk](docs/portfolio-cover.svg)
+
+
 **الحلول الرقمية 9 | حلول برمجية قابلة للاستكشاف**
 
 [النسخة الإنجليزية](README.md) · [تحميل الشفرة المصدرية](https://github.com/shakaleita/supportdesk-saas/archive/refs/heads/main.zip) · [نتائج الاختبارات](https://github.com/shakaleita/supportdesk-saas/actions)
