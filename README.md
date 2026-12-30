@@ -1,5 +1,11 @@
 # SupportDesk SaaS
 
+<!-- DS9-discovery -->
+**Help desk and support ticket system — source code and local demo.**
+
+Customer support ticket tracking, ticket assignment and resolution workflow. Explore the documented setup, workflow and scope before adapting it; local portfolio MVP, not a hosted production service.
+<!-- /DS9-discovery -->
+
 <!-- DS9-visitor-intro -->
 **A support queue should make the next decision obvious.**
 
