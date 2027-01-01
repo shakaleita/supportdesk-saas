@@ -110,3 +110,21 @@ test('response-time report tracks notes and excludes customer details', async t 
  assert.equal(typeof urgent.avg_first_response_minutes,'number');
  assert.ok(!JSON.stringify(report).includes('sensitive@example.test'));
 });
+
+
+test('atomic batch state changes reject stale records and preserve history',async t=>{
+ const {child,dir,base}=await start();
+ t.after(()=>{child.kill();rmSync(dir,{recursive:true,force:true})});
+ 
+ const [s,a]=await json(base,'/api/tickets','POST',{"subject":"QA","customer_email":"qa@example.invalid","description":"Synthetic case"});
+ const [s2,b]=await json(base,'/api/tickets','POST',{"subject":"QA","customer_email":"qa@example.invalid","description":"Synthetic case"});
+ assert.equal(s,200);assert.equal(s2,200);
+ const changes=[{id:a.lastInsertRowid,expected:'open',next:'pending'},{id:b.lastInsertRowid,expected:'resolved',next:'pending'}];
+ assert.equal((await json(base,'/api/tickets/batch-status','POST',{changes}))[0],409);
+ assert.equal((await json(base,'/api/tickets/'+a.lastInsertRowid+'/history'))[1].length,0);
+ changes[1].expected='open';
+ assert.deepEqual(await json(base,'/api/tickets/batch-status','POST',{changes}),[200,{processed:2,changed:2}]);
+ assert.equal((await json(base,'/api/tickets/'+a.lastInsertRowid+'/history'))[1].length,1);
+ assert.equal((await json(base,'/api/tickets/batch-status','POST',{changes}))[0],409);
+ assert.equal((await json(base,'/api/tickets/batch-status','POST',{changes:[changes[0],changes[0]]}))[0],400);
+});
