@@ -113,5 +113,28 @@ app.get('/api/tickets/first-response-report',(_req,res)=>{
   }catch(_error){res.status(500).json({error:'Unable to calculate response times'})}
 });
 app.get('/api/insights',(_req,res)=>{try{res.json((()=>{ const statuses=db.prepare('SELECT status,COUNT(*) count FROM tickets GROUP BY status ORDER BY status').all();const priority=db.prepare('SELECT priority,COUNT(*) count FROM tickets GROUP BY priority ORDER BY priority').all();const unassigned=db.prepare("SELECT COUNT(*) n FROM tickets WHERE agent_id IS NULL AND status != 'resolved'").get().n;return {tickets_by_status:statuses,tickets_by_priority:priority,unassigned_open_tickets:unassigned}; })())}catch(_e){res.status(500).json({error:'Unable to load insights'})}});
+
+const batchStates=new Set(["open","pending","resolved"]);
+const batchChange=db.transaction(changes=>{
+ const get=db.prepare('SELECT status FROM tickets WHERE id=?');
+ const put=db.prepare('UPDATE tickets SET status=? WHERE id=?');
+ let changed=0;
+ for(const item of changes){
+  const old=get.get(item.id);
+  if(!old||old.status!==item.expected){const e=new Error('Record missing or state changed');e.code='BATCH_CONFLICT';throw e;}
+  if(item.next!==item.expected){put.run(item.next,item.id);changed++;}
+ }
+ return {processed:changes.length,changed};
+});
+app.post('/api/tickets/batch-status',(req,res)=>{
+ const changes=req.body?.changes;
+ if(!Array.isArray(changes)||changes.length<1||changes.length>100||
+  changes.some(c=>!c||!Number.isSafeInteger(c.id)||c.id<1||!batchStates.has(c.expected)||!batchStates.has(c.next))||
+  new Set(changes.map(c=>c.id)).size!==changes.length)return res.status(400).json({error:'Expected 1–100 distinct IDs with valid expected and next states'});
+ res.set('Cache-Control','no-store');
+ try{return res.json(batchChange.immediate(changes));}
+ catch(e){return res.status(e.code==='BATCH_CONFLICT'?409:500).json({error:e.code==='BATCH_CONFLICT'?'Record missing or state changed':'Batch was not committed'});}
+});
+
 app.use((err,req,res,next)=>{if(err&&err.type==='entity.too.large')return res.status(413).json({error:'Request body too large'});if(err instanceof SyntaxError && 'body' in err)return res.status(400).json({error:'Malformed JSON'});return res.status(500).json({error:'Unexpected server error'})});
 app.listen(Number(process.env.PORT)||3000);
